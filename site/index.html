@@ -11,26 +11,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>elmir · robotics</title>
-<meta name="description" content="Elmir. Robotics engineer in Germany.">
-<meta name="theme-color" content="#000000">
+<title>elmir · robotics engineer</title>
+<meta name="description" content="Elmir, robotics engineer in Germany. Programs robots at work and builds his own software: rung, Nordlys, sift, cubehaus, rosio, Tuck, pathclick.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="profile">
-<meta property="og:title" content="elmir · robotics">
-<meta property="og:description" content="Robotics engineer in Germany.">
+<meta property="og:title" content="elmir · robotics engineer">
+<meta property="og:description" content="Robotics engineer in Germany. Programs robots at work, builds his own software after hours.">
 <meta property="og:url" content="https://sa1ntsinner.github.io/">
 <meta property="og:image" content="https://sa1ntsinner.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"> <!-- taste-skill-ignore: existing ASCII portrait glyphs only -->
+<link rel="preconnect" href="https://api.github.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"> <!-- taste-skill-ignore: mono only for the existing ASCII portrait glyphs -->
 <script>document.documentElement.classList.add('js')</script>
 <style>
 :root{
-  color-scheme:dark;
-  --bg:#000000;--band:#0c0c0c;--fg:#ecebe9;--muted:#aaa49b;
-  --laser:#ff5a4a;--cell:#151515;
+  color-scheme:dark light;
+  --bg:#000000;--fg:#ecebe9;--muted:#aaa49b;
+  --laser:#ff5a4a;--cell:#151515;--l1:#4a1d19;--l2:#8a2f27;--l3:#c94336;
   --f:"Manrope",system-ui,sans-serif;
   --radius:20px;
   --ease:cubic-bezier(.2,.8,.2,1);
@@ -40,7 +41,11 @@
   --step-sub:clamp(1.4rem,.84rem + .87vw,1.75rem);
   --step-head:clamp(1.75rem,1.05rem + 1.33vw,2.394rem);
   --step-display:clamp(2.75rem,.5rem + 5vw,6rem);
-  --gutter:clamp(24px,4vw,56px);
+  --gutter:clamp(20px,4vw,56px);
+}
+/* light: same page on paper; the laser darkens so it still reads as ink */
+@media(prefers-color-scheme:light){
+  :root{--bg:#f4f3f0;--fg:#161514;--muted:#5d5952;--laser:#d23a2a;--cell:#e5e3de;--l1:#f2c7c0;--l2:#e8968a;--l3:#de6352}
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -51,7 +56,10 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button,a{touch-action:manipulation}
 :focus-visible{outline:2px solid var(--laser);outline-offset:4px;border-radius:4px}
-.wrap{max-width:1680px;margin-inline:auto;padding-inline:var(--gutter)}
+.wrap{max-width:105rem;margin-inline:auto;padding-inline:var(--gutter)}
+/* big screens: everything grows together instead of a small page in a wide frame */
+@media(min-width:1800px){html{font-size:112.5%}}
+@media(min-width:2300px){html{font-size:125%}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
 /* header */
@@ -62,21 +70,35 @@ header nav a:hover,header nav button:hover{color:var(--laser)}
 .brand{font-weight:600;font-size:var(--step-lead);letter-spacing:-.02em}
 .brand i{font-style:normal;color:var(--laser)}
 
-/* one screen: header, then words left and portrait right, then footer */
-.wrap{display:flex;flex-direction:column;min-height:100svh}
-main{flex:1;display:flex}
-.hero{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,4vw,96px)}
+/* first screen: who he is and what he made, words left and portrait right */
+.hero{min-height:calc(100svh - 84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,4vw,96px);padding-bottom:24px}
 .hero-text{min-width:0}
 h1{margin:0;font-weight:400;font-size:var(--step-display);line-height:.97;letter-spacing:-.031em}
 h1 em{font-style:normal;color:var(--laser)}
-.where{margin:16px 0 0;color:var(--muted);font-size:var(--step-lead)}
+.lead{margin:20px 0 0;max-width:34ch;color:var(--muted);font-size:var(--step-lead);line-height:1.4;text-wrap:pretty}
+
+/* after hours: one row per project, the whole row is the link; stars sit in a fixed slot so nothing moves when they land */
+#made{margin-top:clamp(32px,6vh,64px)}
+.made{list-style:none;margin:0;padding:0}
+.made li{position:relative;display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) 3.5rem;gap:20px;align-items:baseline;padding-block:clamp(5px,.9vh,10px)}
+.made .name{font-weight:500;transition:color .18s}
+.made .name::after{content:"";position:absolute;inset:0}
+.made li:hover .name{color:var(--laser)}
+.made p{margin:0}
+.star{position:relative;z-index:1;justify-self:end;display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:var(--step-small);font-variant-numeric:tabular-nums;visibility:hidden;transition:color .18s}
+.star.on{visibility:visible}
+.star:hover{color:var(--laser)}
+.star svg{width:12px;height:12px;fill:currentColor}
+
+/* at work */
+#work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,96px);align-items:start;padding-top:clamp(48px,9vh,120px)}
+#activity h2{margin-bottom:16px}
 .portrait{position:relative;min-width:0;width:min(100%,calc(100svh - 216px));justify-self:end}
 #ascii{display:block;width:100%;height:auto;aspect-ratio:1;cursor:crosshair;-webkit-tap-highlight-color:transparent}
 .rescan{position:absolute;left:0;bottom:-8px;border:0;background:none;color:var(--muted);font-size:var(--step-sub);padding:8px 12px;transition:color .18s,transform .3s var(--ease)}
 .rescan:hover{color:var(--laser);transform:rotate(-40deg)}
 
 /* stack: the robot top to bottom; a red packet runs command down, feedback up */
-#stack{margin-top:clamp(32px,6vh,72px)}
 h2{margin:0 0 8px;font-weight:400;font-size:var(--step-body);color:var(--muted)}
 .stack{position:relative;list-style:none;margin:0;padding:0 0 0 24px}
 .stack::after{content:"";position:absolute;left:0;top:var(--y,0);width:8px;height:8px;border-radius:50%;background:var(--laser);transform:translateY(-50%)}
@@ -84,9 +106,9 @@ h2{margin:0 0 8px;font-weight:400;font-size:var(--step-body);color:var(--muted)}
 .stack b{font-weight:500;transition:color .25s}
 .stack li.on b,.stack li:hover b{color:var(--laser)}
 /* contributions: one square per day, shade only */
-.grid{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:clamp(24px,4vh,48px)}
+.grid{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
 .grid i{aspect-ratio:1;border-radius:2px;background:var(--cell);opacity:0;transform:scale(.6);transition:opacity .4s,transform .5s var(--ease);transition-delay:calc(var(--d) * 9ms)}
-.grid i[data-l="1"]{background:#4a1d19}.grid i[data-l="2"]{background:#8a2f27}.grid i[data-l="3"]{background:#c94336}.grid i[data-l="4"]{background:var(--laser)}
+.grid i[data-l="1"]{background:var(--l1)}.grid i[data-l="2"]{background:var(--l2)}.grid i[data-l="3"]{background:var(--l3)}.grid i[data-l="4"]{background:var(--laser)}
 .grid.on i{opacity:1;transform:none}
 footer{display:flex;justify-content:space-between;gap:16px;padding-block:24px 28px;font-size:var(--step-small);color:var(--muted)}
 footer a:hover{color:var(--laser)}
@@ -101,11 +123,15 @@ footer a:hover{color:var(--laser)}
 .ready [data-line],.ready [data-e]{transform:none;opacity:1}
 
 @media(max-width:900px){
-  .hero{grid-template-columns:1fr;gap:8px}
-  .portrait{order:-1;width:100%;max-width:520px;margin-inline:auto}
-  .hero-text{padding-block:16px 32px}
+  .hero{min-height:0;grid-template-columns:1fr;gap:8px;padding-bottom:0}
+  .portrait{order:-1;width:min(100%,46svh,520px);margin-inline:auto}
+  .hero-text{padding-block:8px 0}
+  #work{grid-template-columns:1fr;gap:40px}
 }
 @media(max-width:600px){
+  .made li{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding-block:9px}
+  .made p{grid-column:1/-1}
+  .made .star{grid-row:1;grid-column:2}
   .stack li{grid-template-columns:1fr;gap:2px;padding-block:8px}
   .grid{gap:2px}
 }
@@ -116,9 +142,9 @@ footer a:hover{color:var(--laser)}
 }
 @media print{
   @page{margin:16mm 18mm}
-  :root{--fg:#000;--muted:#555;--laser:#000;--band:#fff}
+  :root{--fg:#000;--muted:#555;--laser:#000}
   html,body{background:#fff!important;color:#000}
-  .portrait,header nav,.grid,.toast,.rescan{display:none!important}
+  .portrait,header nav,#activity,.toast,.rescan,.star{display:none!important}
   .stack{padding:0}.stack::after{display:none}
   .wrap,main,.hero{display:block;min-height:0}
   .js [data-line],.js [data-e]{transform:none;opacity:1}
@@ -126,6 +152,7 @@ footer a:hover{color:var(--laser)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 16 16"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/></symbol></svg>
 <div class="wrap">
   <header>
     <a class="brand" href="#top" aria-label="elmir, home">elmir<i>.</i></a>
@@ -133,19 +160,21 @@ footer a:hover{color:var(--laser)}
   </header>
 
   <main id="top">
-    <div class="hero" data-hero>
+    <div class="hero">
       <div class="hero-text">
         <h1><span class="line"><span data-line style="--i:0">robotics</span></span><span class="line"><span data-line style="--i:1">engineer<em>.</em></span></span></h1>
-        <p class="where" data-e="lead">germany</p>
-        <section id="stack" aria-labelledby="stack-title">
-          <h2 id="stack-title">stack</h2>
-          <ol class="stack" id="layers">
-            <li><b>navigation</b><span>ros 2 · c++ · python · localisation · route following</span></li>
-            <li><b>control</b><span>siemens s7 · scl · tia portal · state machines · drives · interlocks · safety</span></li>
-            <li><b>automation</b><span>ros 2 ↔ plc · bring-up · io checks · on-site tuning</span></li>
-            <li><b>optimization</b><span>cp-sat · constraint models · scheduling</span></li>
-          </ol>
-          <div class="grid" id="grid" role="img" aria-label="GitHub activity, last year" hidden></div>
+        <p class="lead" data-e="lead">i'm elmir, in germany. i program robots for a living and build my own software after hours.</p>
+        <section id="made" aria-labelledby="made-title" data-e="action">
+          <h2 id="made-title">after hours</h2>
+          <ul class="made">
+            <li><a class="name" href="https://sa1ntsinner.github.io/rung/">rung</a><p>tia portal projects as text, in your editor and in git</p><a class="star" href="https://github.com/sa1ntsinner/rung" data-repo="rung"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
+            <li><a class="name" href="https://sa1ntsinner.github.io/nordlys-tab/">Nordlys</a><p>a new tab page for your bookmarks, with no account and no tracking</p><a class="star" href="https://github.com/sa1ntsinner/nordlys-tab" data-repo="nordlys-tab"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
+            <li><a class="name" href="https://sa1ntsinner.github.io/sift/">sift</a><p>steam sales checked against two years of prices</p><a class="star" href="https://github.com/sa1ntsinner/sift" data-repo="sift"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
+            <li><a class="name" href="https://cubehaus.imslide.workers.dev">cubehaus</a><p>a speedcubing timer that works offline and keeps your solves on your device</p><a class="star" href="https://github.com/sa1ntsinner/cubehaus" data-repo="cubehaus"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
+            <li><a class="name" href="https://sa1ntsinner.github.io/rosio/">rosio</a><p>shows where the parts of a ros 2 system disagree, down to the line to edit</p><a class="star" href="https://github.com/sa1ntsinner/rosio" data-repo="rosio"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
+            <li><a class="name" href="https://github.com/sa1ntsinner/tuck">Tuck</a><p>one key to catch a thought on windows, sorted into your notes later</p><a class="star" href="https://github.com/sa1ntsinner/tuck" data-repo="tuck"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
+            <li><a class="name" href="https://github.com/sa1ntsinner/pathclick">pathclick</a><p>opens the file paths your coding agent prints, in the right app</p><a class="star" href="https://github.com/sa1ntsinner/pathclick" data-repo="pathclick"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
+          </ul>
         </section>
       </div>
       <div class="portrait" data-e="picture">
@@ -153,6 +182,22 @@ footer a:hover{color:var(--laser)}
         <button type="button" class="rescan" id="rescan" aria-label="Rescan portrait">↻</button>
       </div>
     </div>
+
+    <section id="work" aria-labelledby="work-title">
+      <div>
+      <h2 id="work-title">at work</h2>
+      <ol class="stack" id="layers">
+        <li><b>navigation</b><span>ros 2 · c++ · python · localisation · route following</span></li>
+        <li><b>control</b><span>siemens s7 · scl · tia portal · state machines · drives · interlocks · safety</span></li>
+        <li><b>automation</b><span>ros 2 ↔ plc · bring-up · io checks · on-site tuning</span></li>
+        <li><b>optimization</b><span>cp-sat · constraint models · scheduling</span></li>
+      </ol>
+      </div>
+      <div id="activity" hidden>
+        <h2>on github, last year</h2>
+        <div class="grid" id="grid" role="img" aria-label="Days with GitHub activity over the last year, darker means more"></div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -261,7 +306,13 @@ footer a:hover{color:var(--laser)}
                                              dddddddddddddddddddddddddddddddddd                                                 `.split('\n');
   const ROWS = GRID.length, COLS = GRID[0].length;
   const SET = { a: '@#%&$8B0QWMNg', b: '+=*o?ci7tjl1', c: ':;~-<>!^"\'', d: '/\\|(){}[]?_-<>~;:il!' };
-  const COLOR = { a: [236, 232, 223], b: [92, 89, 83], c: [62, 60, 56], d: [104, 100, 93] };
+  // glyph tones per theme: on black the skin glows; on paper it reads like the ink drawing it came from, solid ink darkest
+  const light = matchMedia('(prefers-color-scheme: light)');
+  let COLOR, INK, BODY;
+  const theme = () => light.matches
+    ? (COLOR = { a: [168, 162, 154], b: [104, 99, 92], c: [62, 59, 55], d: [34, 33, 31] }, INK = '40,38,35', BODY = '#ebe9e5')
+    : (COLOR = { a: [236, 232, 223], b: [92, 89, 83], c: [62, 60, 56], d: [104, 100, 93] }, INK = '230,227,220', BODY = '#0e0e11');
+  theme();
   const LASER = [255, 90, 74];
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -303,18 +354,18 @@ footer a:hover{color:var(--laser)}
   function drawScanner(t, active) {
     ctx.save();
     // rail
-    ctx.strokeStyle = 'rgba(230,227,220,.12)'; ctx.lineWidth = 1; ctx.setLineDash([2, 6]);
+    ctx.strokeStyle = `rgba(${INK},.12)`; ctx.lineWidth = 1; ctx.setLineDash([2, 6]);
     ctx.beginPath(); ctx.moveTo(RAIL_X, RAIL_Y0); ctx.lineTo(RAIL_X, RAIL_Y1); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(230,227,220,.25)';
+    ctx.fillStyle = `rgba(${INK},.25)`;
     for (let y = RAIL_Y0; y <= RAIL_Y1 + 1; y += (RAIL_Y1 - RAIL_Y0) / 8) ctx.fillRect(RAIL_X + 6, y, 5, 1);
     // body
     const y = unit.y;
-    ctx.fillStyle = '#0e0e11'; ctx.strokeStyle = active ? 'rgba(255,90,74,.9)' : 'rgba(230,227,220,.35)';
+    ctx.fillStyle = BODY; ctx.strokeStyle = active ? 'rgba(255,90,74,.9)' : `rgba(${INK},.35)`;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(RAIL_X - 13, y - 20, 26, 40, 5) : ctx.rect(RAIL_X - 13, y - 20, 26, 40); ctx.fill(); ctx.stroke();
     // spinning head
     ctx.beginPath(); ctx.arc(RAIL_X, y, 8, 0, Math.PI * 2); ctx.stroke();
     ctx.beginPath(); ctx.arc(RAIL_X, y, 8, unit.spin, unit.spin + 1.1); ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 1;
-    ctx.fillStyle = active ? 'rgb(255,90,74)' : 'rgba(230,227,220,.5)';
+    ctx.fillStyle = active ? 'rgb(255,90,74)' : `rgba(${INK},.5)`;
     ctx.beginPath(); ctx.arc(RAIL_X - 9, y, 2.2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
@@ -353,13 +404,13 @@ footer a:hover{color:var(--laser)}
     for (const e of cells) { const d = (cx(e) - x) ** 2 + (cy(e) - y) ** 2; if (d < bd) { bd = d; best = e; } }
     const hitE = bd < (cw * 2.5) ** 2 ? best : null;
     ctx.save();
-    ctx.strokeStyle = 'rgba(230,227,220,.16)'; ctx.setLineDash([2, 5]);
+    ctx.strokeStyle = `rgba(${INK},.16)`; ctx.setLineDash([2, 5]);
     ctx.beginPath(); ctx.arc(x, y, LR, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     const hx = RAIL_X - 9, hy = unit.y;
     const g = ctx.createLinearGradient(hx, hy, x, y);
     g.addColorStop(0, 'rgba(255,90,74,.08)'); g.addColorStop(1, `rgba(255,90,74,${hitE ? .85 : .25})`);
     ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x, y); ctx.stroke();
-    ctx.strokeStyle = hitE ? 'rgba(255,90,74,.9)' : 'rgba(230,227,220,.4)';
+    ctx.strokeStyle = hitE ? 'rgba(255,90,74,.9)' : `rgba(${INK},.4)`;
     ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x - 3, y); ctx.moveTo(x + 3, y); ctx.lineTo(x + 9, y);
     ctx.moveTo(x, y - 9); ctx.lineTo(x, y - 3); ctx.moveTo(x, y + 3); ctx.lineTo(x, y + 9); ctx.stroke();
     ctx.restore();
@@ -410,7 +461,7 @@ footer a:hover{color:var(--laser)}
     }
     drawScanner(t, !!(beams && beams.length));
     // readout
-    ctx.font = SMALL; ctx.fillStyle = 'rgba(230,227,220,.3)'; ctx.textAlign = 'right';
+    ctx.font = SMALL; ctx.fillStyle = `rgba(${INK},.3)`; ctx.textAlign = 'right';
     ctx.fillText((probe && !scanning && probe.hud) || hud || `${pts.toLocaleString('en-US')} pts`, W - 4, H - 22);
     ctx.textAlign = 'left';
   }
@@ -520,11 +571,14 @@ footer a:hover{color:var(--laser)}
   const stack = $('layers'), layers = [...stack.children];
   if (!reduce && !still) {
     const t0 = performance.now(), PERIOD = 7000;
+    let box;   // layout read once and on resize, never inside the frame loop
+    const measure = () => box = { h: stack.offsetHeight, rows: layers.map(li => [li.offsetTop, li.offsetTop + li.offsetHeight]) };
+    measure(); addEventListener('resize', measure); document.fonts && document.fonts.ready.then(measure);
     const tick = now => {
       const u = ((now - t0) % PERIOD) / PERIOD, s = u < .5 ? u * 2 : 2 - u * 2;   // 0 to 1 and back
-      const k = s * s * (3 - 2 * s), y = k * stack.offsetHeight;
+      const k = s * s * (3 - 2 * s), y = k * box.h;
       stack.style.setProperty('--y', y + 'px');
-      layers.forEach(li => li.classList.toggle('on', y >= li.offsetTop && y < li.offsetTop + li.offsetHeight));
+      layers.forEach((li, i) => li.classList.toggle('on', y >= box.rows[i][0] && y < box.rows[i][1]));
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -538,11 +592,38 @@ footer a:hover{color:var(--laser)}
       el.dataset.l = l; el.style.setProperty('--d', Math.floor(i / 7) + i % 7);
       grid.append(el);
     });
-    grid.hidden = false;
+    $('activity').hidden = false;
     const show = () => grid.classList.add('on');
     if (reduce || still || !('IntersectionObserver' in window)) show();
     else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { show(); o.disconnect(); } }, { threshold: .3 }).observe(grid);
   }).catch(() => {});
+
+  /* stars: public GitHub API, no token. 60 calls an hour per visitor, so counts live in localStorage for an hour.
+     a failed call shows nothing; a stale count beats none. zero stays hidden, it says nothing. */
+  light.addEventListener('change', () => { theme(); if (!scanning) draw(999, null); });
+  const KEY = 'stars', HOUR = 36e5, stars = [...document.querySelectorAll('.star')];
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) {}
+  const paint = () => stars.forEach(a => {
+    const n = cache.n && cache.n[a.dataset.repo];
+    if (!(n > 0)) return;
+    a.lastChild.textContent = n.toLocaleString('en-US');
+    a.setAttribute('aria-label', `${n} ${n === 1 ? 'star' : 'stars'} on GitHub`);
+    a.classList.add('on');
+  });
+  paint();
+  if (!(Date.now() - (cache.t || 0) < HOUR)) {
+    Promise.all(stars.map(a => fetch('https://api.github.com/repos/sa1ntsinner/' + a.dataset.repo)
+      .then(r => r.ok ? r.json() : null).then(j => j && [a.dataset.repo, j.stargazers_count], () => null)))
+      .then(got => {
+        if (!got.some(Boolean)) return;   // nothing came back: keep what we had, try again next visit
+        const n = { ...cache.n };
+        got.forEach(g => { if (g) n[g[0]] = g[1]; });
+        cache = { t: Date.now(), n };
+        try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (err) {}
+        paint();
+      });
+  }
 })();
 </script>
 </body>
