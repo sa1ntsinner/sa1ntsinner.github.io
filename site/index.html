@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://api.github.com" crossorigin>
+<link rel="preconnect" href="https://github-contributions-api.jogruber.de" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"> <!-- taste-skill-ignore: mono only for the existing ASCII portrait glyphs -->
 <script>document.documentElement.classList.add('js')</script>
 <style>
@@ -32,6 +33,8 @@
   color-scheme:dark light;
   --bg:#000000;--fg:#ecebe9;--muted:#aaa49b;--surface:#131313;
   --laser:#ff5a4a;
+  --line:rgba(236,235,233,.1);--line-hi:rgba(236,235,233,.24);
+  --cell:#151515;--l1:#4a1d19;--l2:#8a2f27;--l3:#c94336;
   --f:"Manrope",system-ui,sans-serif;
   --ease:cubic-bezier(.23,1,.32,1);
   --gutter:clamp(16px,3.4vw,56px);
@@ -44,7 +47,7 @@
 }
 /* light: same page on paper; the laser darkens so it still reads as ink */
 @media(prefers-color-scheme:light){
-  :root{--bg:#f4f3f0;--fg:#161514;--muted:#5d5952;--surface:#e7e5e0;--laser:#d23a2a}
+  :root{--bg:#f4f3f0;--fg:#161514;--muted:#5d5952;--surface:#e7e5e0;--laser:#d23a2a;--line:rgba(22,21,20,.1);--line-hi:rgba(22,21,20,.24);--cell:#e5e3de;--l1:#f2c7c0;--l2:#e8968a;--l3:#de6352}
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -69,7 +72,7 @@ header nav a:hover,header nav button:hover{color:var(--laser)}
 .brand{font-weight:600;font-size:var(--step-lead);letter-spacing:-.02em}
 .brand i{font-style:normal;color:var(--laser)}
 
-main{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto auto;grid-template-areas:"h1 pic" "made made" "work work";column-gap:var(--gutter);row-gap:var(--gap)}
+main{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto auto auto;grid-template-areas:"h1 pic" "made made" "work work" "act act";column-gap:var(--gutter);row-gap:var(--gap)}
 h1{grid-area:h1;align-self:end;margin:0 0 max(calc(var(--gap) * .6),calc(clamp(12px,9svh,88px) - var(--gap)));padding-bottom:.12em;font-weight:400;font-size:var(--step-display);line-height:.92;letter-spacing:-.035em}
 h1 em{font-style:normal;color:var(--laser)}
 
@@ -79,26 +82,21 @@ h1 em{font-style:normal;color:var(--laser)}
 .rescan:hover{color:var(--laser);transform:rotate(-40deg)}
 @container (max-width:220px){.rescan{display:none}}
 
-/* projects: seven equal tiles on one row. each tile is a lit paper field with the product's own window
-   set in at its top-left corner and cut by the right and bottom edges; name and one line on the page below */
+/* projects: seven equal tiles on one row: a plain crop of the real screen on top, name and one line below */
 #made{grid-area:made;min-width:0}
-.cards{--panel-hi:#ebe8e1;--panel-lo:#d6d2c8;list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--card-min),1fr);gap:clamp(10px,1.1vw,20px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--card-min),1fr);gap:clamp(10px,1.1vw,20px);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .cards::-webkit-scrollbar{display:none}
 /* a mouse cannot swipe: where the row is wider than the screen it gets a quiet scrollbar */
 @media(hover:hover) and (pointer:fine){.cards{scrollbar-width:thin;scrollbar-color:var(--surface) transparent}}
 .cards li{min-width:0}
-.card{position:relative;display:flex;flex-direction:column;height:100%;outline:none;transition:transform .16s var(--ease)}
-.card:active{transform:scale(.985)}
-/* one light, upper left, the same field in both themes so every screen sits on the same ground */
-.shot{position:relative;display:block;aspect-ratio:16/10;border-radius:10px;overflow:hidden;isolation:isolate;background:radial-gradient(130% 110% at 12% 0%,var(--panel-hi) 0%,var(--panel-lo) 78%)}
-.shot img{position:absolute;left:9%;top:12%;width:104%;height:auto;border-radius:5px;transform-origin:0 0;filter:saturate(.88) contrast(.97);box-shadow:0 0 0 1px rgba(22,21,20,.14),0 1px 2px rgba(22,21,20,.18),0 12px 28px -8px rgba(22,21,20,.38);transition:transform .5s var(--ease)}
-.shot img.tall{left:22%;width:56%}
-.shot::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(22,21,20,.07);pointer-events:none}
-.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:clamp(8px,1.4svh,14px)}
-.card b{font-weight:500;font-size:max(.9375rem,min(1.125rem,2.3svh));letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
-.card p{margin:clamp(2px,.4svh,4px) 0 0;color:var(--muted);font-size:max(.8125rem,min(1rem,2svh));line-height:1.4;height:2.8em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
-@media(hover:hover) and (pointer:fine){.card:hover b{color:var(--laser)}.card:hover .shot img{transform:scale(1.03)}}
-.card:focus-visible{outline:2px solid var(--laser);outline-offset:-2px;border-radius:10px}
+.card{position:relative;display:flex;flex-direction:column;height:100%;border-radius:6px;outline:none}
+.shot{display:block;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--line);border-radius:6px;transition:border-color .18s}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:clamp(8px,1.3svh,12px)}
+.card b{font-weight:500;font-size:max(.9375rem,min(1.0625rem,2.2svh));letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
+.card p{margin:clamp(2px,.4svh,4px) 0 0;color:var(--muted);font-size:max(.8125rem,min(.9375rem,1.9svh));line-height:1.4;height:2.8em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
+@media(hover:hover) and (pointer:fine){.card:hover b{color:var(--laser)}.card:hover .shot{border-color:var(--line-hi)}}
+.card:focus-visible{outline:2px solid var(--laser);outline-offset:-2px}
 .card:focus-visible b{color:var(--laser)}
 .star{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--muted);font-size:var(--step-small);font-variant-numeric:tabular-nums;visibility:hidden}
 .star.on{visibility:visible}
@@ -113,6 +111,20 @@ h1 em{font-style:normal;color:var(--laser)}
 .tools svg{width:var(--ic);height:var(--ic);overflow:visible;fill:currentColor;transition:color .18s}
 .tools span{max-width:100%;font-size:max(.75rem,min(.8125rem,1.7svh));line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
 .tools li:hover svg,.tools li:hover span{color:var(--laser)}
+
+/* github activity, last year: one square per day, shade only, no label.
+   desktop: under the headline, as wide as "engineer."; narrower screens: a full-width strip at the foot */
+#activity{grid-area:act;min-width:0;width:min(100%,30rem)}
+.grid{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.grid i{aspect-ratio:1;border-radius:1px;background:var(--cell);opacity:0;transition:opacity .4s;transition-delay:calc(var(--d) * 6ms)}
+.grid i[data-l="1"]{background:var(--l1)}.grid i[data-l="2"]{background:var(--l2)}.grid i[data-l="3"]{background:var(--l3)}.grid i[data-l="4"]{background:var(--laser)}
+.grid.on i{opacity:1}
+@media(min-width:1024px) and (min-aspect-ratio:1/1){
+  main{grid-template-rows:minmax(min-content,1fr) auto auto auto;grid-template-areas:"h1 pic" "act pic" "made made" "work work"}
+  main:has(#activity:not([hidden])) h1{margin-bottom:0}
+  #activity{font-size:var(--step-display);width:3.9em;max-width:100%;margin-bottom:max(0px,calc(clamp(12px,9svh,88px) - var(--gap)))}
+  .grid{gap:max(2px,.022em)}
+}
 
 /* tall tablets: bigger tiles that slide, so the row never leaves a hole */
 @media(min-width:600px) and (max-width:1023px) and (max-aspect-ratio:1/1){:root{--card-min:clamp(8.5rem,min(44vw,30svh),21rem)}}
@@ -145,7 +157,7 @@ h1 em{font-style:normal;color:var(--laser)}
   html,body{background:#fff!important;color:#000}
   .page{height:auto;display:block}
   main{display:block}
-  .portrait,header nav,.toast,.rescan,.star,.card .shot{display:none!important}
+  .portrait,header nav,#activity,.toast,.rescan,.star,.card .shot{display:none!important}
   .cards{display:block}
   #made,#work{margin-top:8mm}
   .js [data-line],.js [data-e]{transform:none;opacity:1}
@@ -167,16 +179,17 @@ h1 em{font-style:normal;color:var(--laser)}
       <button type="button" class="rescan" id="rescan" aria-label="Rescan portrait">↻</button>
     </div>
 
-    <section id="made" aria-labelledby="made-title" data-e="made" data-signature data-own="project tiles: each product's own window on one lit ground">
+    <div id="activity" hidden><div class="grid" id="grid" role="img" aria-label="Days with GitHub activity over the last year, darker means more"></div></div>
+      <section id="made" aria-labelledby="made-title" data-e="made" data-signature data-own="project tiles: each product's own window on one lit ground">
       <h2 id="made-title" class="sr-only">my projects</h2>
       <ul class="cards">
-        <li><a class="card" href="https://sa1ntsinner.github.io/rung/"><span class="shot"><img src="previews/rung.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>rung</b><span class="star" data-repo="rung"></span></span><p>tia portal projects as text, in git</p></a></li>
-        <li><a class="card" href="https://sa1ntsinner.github.io/nordlys-tab/"><span class="shot"><img src="previews/nordlys.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>Nordlys</b><span class="star" data-repo="nordlys-tab"></span></span><p>a new tab for your bookmarks</p></a></li>
-        <li><a class="card" href="https://sa1ntsinner.github.io/sift/"><span class="shot"><img src="previews/sift.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>sift</b><span class="star" data-repo="sift"></span></span><p>steam sales against two years of prices</p></a></li>
-        <li><a class="card" href="https://cubehaus.imslide.workers.dev"><span class="shot"><img src="previews/cubehaus.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>cubehaus</b><span class="star" data-repo="cubehaus"></span></span><p>a speedcubing timer that works offline</p></a></li>
-        <li><a class="card" href="https://sa1ntsinner.github.io/rosio/"><span class="shot"><img src="previews/rosio.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>rosio</b><span class="star" data-repo="rosio"></span></span><p>where a ros 2 system disagrees</p></a></li>
-        <li><a class="card" href="https://github.com/sa1ntsinner/tuck"><span class="shot"><img class="tall" src="previews/tuck.webp" width="360" height="557" alt="" decoding="async"></span><span class="top"><b>Tuck</b><span class="star" data-repo="tuck"></span></span><p>one key to catch a thought</p></a></li>
-        <li><a class="card" href="https://github.com/sa1ntsinner/pathclick"><span class="shot"><img src="previews/pathclick.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>pathclick</b><span class="star" data-repo="pathclick"></span></span><p>opens the paths your agent prints</p></a></li>
+        <li><a class="card" href="https://sa1ntsinner.github.io/rung/"><span class="shot"><img src="previews/rung.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>rung</b><span class="star" data-repo="rung"></span></span><p>tia portal projects as text files, for git</p></a></li>
+        <li><a class="card" href="https://sa1ntsinner.github.io/nordlys-tab/"><span class="shot"><img src="previews/nordlys.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>Nordlys</b><span class="star" data-repo="nordlys-tab"></span></span><p>a new tab page with bookmarks</p></a></li>
+        <li><a class="card" href="https://sa1ntsinner.github.io/sift/"><span class="shot"><img src="previews/sift.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>sift</b><span class="star" data-repo="sift"></span></span><p>tells whether a steam sale price is good</p></a></li>
+        <li><a class="card" href="https://cubehaus.imslide.workers.dev"><span class="shot"><img src="previews/cubehaus.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>cubehaus</b><span class="star" data-repo="cubehaus"></span></span><p>a speedcubing timer</p></a></li>
+        <li><a class="card" href="https://sa1ntsinner.github.io/rosio/"><span class="shot"><img src="previews/rosio.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>rosio</b><span class="star" data-repo="rosio"></span></span><p>finds config mismatches in ros&nbsp;2 systems</p></a></li>
+        <li><a class="card" href="https://github.com/sa1ntsinner/tuck"><span class="shot"><img src="previews/tuck.webp" width="360" height="557" alt="" decoding="async"></span><span class="top"><b>Tuck</b><span class="star" data-repo="tuck"></span></span><p>quick notes on windows, one key away</p></a></li>
+        <li><a class="card" href="https://github.com/sa1ntsinner/pathclick"><span class="shot"><img src="previews/pathclick.webp" width="640" height="400" alt="" decoding="async"></span><span class="top"><b>pathclick</b><span class="star" data-repo="pathclick"></span></span><p>clickable file paths in claude code</p></a></li>
       </ul>
     </section>
 
@@ -563,6 +576,14 @@ h1 em{font-style:normal;color:var(--laser)}
   ];
   $('tools').innerHTML = TOOLS.map(t =>
     `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${t.logo}"/></svg><span>${t.name}</span></li>`).join('');
+
+  /* github activity: shade per day, no counts */
+  fetch('https://github-contributions-api.jogruber.de/v4/sa1ntsinner?y=last').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+    const grid = $('grid');
+    grid.innerHTML = j.contributions.map(({ level: l }, i) => `<i data-l="${l}" style="--d:${Math.floor(i / 7) + i % 7}"></i>`).join('');
+    $('activity').hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.add('on')));
+  }).catch(() => {});
 
   // a tile reached by keyboard slides fully into view, not half under the screen edge
   document.querySelector('.cards').addEventListener('focusin', e => e.target.closest('li').scrollIntoView({ block: 'nearest', inline: 'start', behavior: reduce ? 'auto' : 'smooth' }));
