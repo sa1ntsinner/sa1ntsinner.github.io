@@ -30,180 +30,157 @@
 <style>
 :root{
   color-scheme:dark light;
-  --bg:#000000;--fg:#ecebe9;--muted:#aaa49b;
-  --laser:#ff5a4a;--cell:#151515;--l1:#4a1d19;--l2:#8a2f27;--l3:#c94336;
+  --bg:#000000;--fg:#ecebe9;--muted:#aaa49b;--surface:#131313;
+  --laser:#ff5a4a;
   --f:"Manrope",system-ui,sans-serif;
-  --radius:20px;
-  --ease:cubic-bezier(.2,.8,.2,1);
-  --step-small:.8875rem;
-  --step-body:1.0625rem;
-  --step-lead:clamp(1.147rem,.689rem + .57vw,1.275rem);
-  --step-sub:clamp(1.4rem,.84rem + .87vw,1.75rem);
-  --step-head:clamp(1.75rem,1.05rem + 1.33vw,2.394rem);
-  --step-display:clamp(2.75rem,.5rem + 5vw,6rem);
-  --gutter:clamp(20px,4vw,56px);
+  --ease:cubic-bezier(.23,1,.32,1);
+  --gutter:clamp(16px,3.4vw,56px);
+  --gap:clamp(12px,2.6svh,36px);
+  --step-small:max(.75rem,min(.875rem,1.8svh));
+  --step-body:max(.875rem,min(1rem,2.1svh));
+  --step-lead:max(.9375rem,min(1.25rem,2.5svh,1rem + .4vw));
+  --step-display:clamp(2.25rem,min(9vw,14svh),10rem);
+  --card-min:8.5rem;
 }
 /* light: same page on paper; the laser darkens so it still reads as ink */
 @media(prefers-color-scheme:light){
-  :root{--bg:#f4f3f0;--fg:#161514;--muted:#5d5952;--laser:#d23a2a;--cell:#e5e3de;--l1:#f2c7c0;--l2:#e8968a;--l3:#de6352}
+  :root{--bg:#f4f3f0;--fg:#161514;--muted:#5d5952;--surface:#e7e5e0;--laser:#d23a2a}
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:var(--bg);scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:400 var(--step-body)/1.5 var(--f);-webkit-font-smoothing:antialiased}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 var(--step-body)/1.45 var(--f);-webkit-font-smoothing:antialiased}
 ::selection{background:var(--laser);color:var(--bg)}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button,a{touch-action:manipulation}
 :focus-visible{outline:2px solid var(--laser);outline-offset:4px;border-radius:4px}
-.wrap{max-width:105rem;margin-inline:auto;padding-inline:var(--gutter)}
 /* big screens: everything grows together instead of a small page in a wide frame */
-@media(min-width:1800px){html{font-size:112.5%}}
-@media(min-width:2300px){html{font-size:125%}}
+@media(min-width:1800px) and (min-height:1000px){html{font-size:112.5%}}
+@media(min-width:2300px) and (min-height:1300px){html{font-size:125%}}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
-/* header */
-header{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-block:24px}
-header nav{display:flex;gap:24px}
+/* one screen, always: the page is exactly the small viewport tall; the portrait takes what the rows leave */
+.page{height:100vh;height:100svh;max-width:120rem;margin-inline:auto;padding:0 var(--gutter) var(--gutter);display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-block:clamp(14px,2.6svh,28px)}
+header nav{display:flex;gap:clamp(16px,2vw,28px)}
 header nav a,header nav button{border:0;background:none;padding:0;color:var(--muted);transition:color .18s}
 header nav a:hover,header nav button:hover{color:var(--laser)}
 .brand{font-weight:600;font-size:var(--step-lead);letter-spacing:-.02em}
 .brand i{font-style:normal;color:var(--laser)}
 
-/* first screen: who he is and what he made, words left and portrait right */
-.hero{min-height:calc(100svh - 84px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,4vw,96px);padding-bottom:24px}
-.hero-text{min-width:0}
-h1{margin:0;font-weight:400;font-size:var(--step-display);line-height:.97;letter-spacing:-.031em}
+main{min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(min-content,1fr) auto auto;grid-template-areas:"h1 pic" "made made" "work work";column-gap:var(--gutter);row-gap:var(--gap)}
+h1{grid-area:h1;align-self:end;margin:0;font-weight:400;font-size:var(--step-display);line-height:.92;letter-spacing:-.035em}
 h1 em{font-style:normal;color:var(--laser)}
-.lead{margin:20px 0 0;max-width:34ch;color:var(--muted);font-size:var(--step-lead);line-height:1.4;text-wrap:pretty}
 
-/* after hours: one row per project, the whole row is the link; stars sit in a fixed slot so nothing moves when they land */
-#made{margin-top:clamp(32px,6vh,64px)}
-.made{list-style:none;margin:0;padding:0}
-.made li{position:relative;display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) 3.5rem;gap:20px;align-items:baseline;padding-block:clamp(5px,.9vh,10px)}
-.made .name{font-weight:500;transition:color .18s}
-.made .name::after{content:"";position:absolute;inset:0}
-.made li:hover .name{color:var(--laser)}
-.made p{margin:0}
-.star{position:relative;z-index:1;justify-self:end;display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:var(--step-small);font-variant-numeric:tabular-nums;visibility:hidden;transition:color .18s}
-.star.on{visibility:visible}
-.star:hover{color:var(--laser)}
-.star svg{width:12px;height:12px;fill:currentColor}
-
-/* at work */
-#work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,96px);align-items:start;padding-top:clamp(48px,9vh,120px)}
-#activity h2{margin-bottom:16px}
-.portrait{position:relative;min-width:0;width:min(100%,calc(100svh - 216px));justify-self:end}
-#ascii{display:block;width:100%;height:auto;aspect-ratio:1;cursor:crosshair;-webkit-tap-highlight-color:transparent}
-.rescan{position:absolute;left:0;bottom:-8px;border:0;background:none;color:var(--muted);font-size:var(--step-sub);padding:8px 12px;transition:color .18s,transform .3s var(--ease)}
+.portrait{grid-area:pic;position:relative;min-width:0;min-height:0;container-type:size}
+#ascii{position:absolute;right:0;bottom:0;display:block;width:min(100cqw,100cqh);height:auto;aspect-ratio:1;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.rescan{position:absolute;left:calc(100cqw - min(100cqw,100cqh));bottom:0;border:0;background:none;color:var(--muted);font-size:1.4rem;line-height:1;padding:8px 10px;transition:color .18s,transform .3s var(--ease)}
 .rescan:hover{color:var(--laser);transform:rotate(-40deg)}
+@container (max-width:220px){.rescan{display:none}}
 
-/* stack: the robot top to bottom; a red packet runs command down, feedback up */
-h2{margin:0 0 8px;font-weight:400;font-size:var(--step-body);color:var(--muted)}
-.stack{position:relative;list-style:none;margin:0;padding:0 0 0 24px}
-.stack::after{content:"";position:absolute;left:0;top:var(--y,0);width:8px;height:8px;border-radius:50%;background:var(--laser);transform:translateY(-50%)}
-.stack li{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:20px;align-items:baseline;padding-block:clamp(5px,1vh,11px)}
-.stack b{font-weight:500;transition:color .25s}
-.stack li.on b,.stack li:hover b{color:var(--laser)}
-/* contributions: one square per day, shade only */
-.grid{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
-.grid i{aspect-ratio:1;border-radius:2px;background:var(--cell);opacity:0;transform:scale(.6);transition:opacity .4s,transform .5s var(--ease);transition-delay:calc(var(--d) * 9ms)}
-.grid i[data-l="1"]{background:var(--l1)}.grid i[data-l="2"]{background:var(--l2)}.grid i[data-l="3"]{background:var(--l3)}.grid i[data-l="4"]{background:var(--laser)}
-.grid.on i{opacity:1;transform:none}
-footer{display:flex;justify-content:space-between;gap:16px;padding-block:24px 28px;font-size:var(--step-small);color:var(--muted)}
-footer a:hover{color:var(--laser)}
+/* projects: seven equal tiles on one row; a screen of the thing on top, name and one line under it */
+#made{grid-area:made;min-width:0}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--card-min),1fr);gap:clamp(8px,1vw,16px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.cards::-webkit-scrollbar{display:none}
+/* a mouse cannot swipe: where the row is wider than the screen it gets a quiet scrollbar */
+@media(hover:hover) and (pointer:fine){.cards{scrollbar-width:thin;scrollbar-color:var(--surface) transparent}}
+.cards li{scroll-snap-align:start;min-width:0}
+.card{position:relative;display:block;height:100%;padding:6px;background:var(--surface);border-radius:12px;transition:transform .16s var(--ease)}
+.card:active{transform:scale(.98)}
+.card .shot{display:block;aspect-ratio:16/10;border-radius:7px;overflow:hidden;background:#000}
+.card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:clamp(6px,1svh,10px) 6px 0}
+.card b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
+.card p{margin:2px 0 0;padding:0 6px;color:var(--muted);font-size:var(--step-small);line-height:1.3;height:2.6em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty;box-sizing:content-box;padding-bottom:clamp(3px,.6svh,6px)}
+@media(hover:hover) and (pointer:fine){.card:hover b{color:var(--laser)}.card:hover img{transform:scale(1.04)}}
+.card:focus-visible{outline-offset:-2px;border-radius:12px}
+.star{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--muted);font-size:var(--step-small);font-variant-numeric:tabular-nums;visibility:hidden}
+.star.on{visibility:visible}
+.star svg{width:11px;height:11px;fill:currentColor}
+
+/* tools: one even grid, every mark in the same box, every name on one baseline */
+#work{grid-area:work;min-width:0;container-type:inline-size}
+.tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));row-gap:clamp(10px,1.6svh,16px)}
+@container (max-width:68rem){.tools{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@container (max-width:34rem){.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tools li{display:grid;grid-template-rows:var(--ic) auto;justify-items:center;align-items:center;row-gap:clamp(5px,.8svh,8px);min-width:0;--ic:clamp(22px,3.4svh,34px)}
+.tools svg{width:var(--ic);height:var(--ic);overflow:visible;fill:currentColor;transition:color .18s}
+.tools .wm text{font-family:var(--f);font-weight:600;letter-spacing:-.03em}
+.tools span{max-width:100%;font-size:max(.75rem,min(.8125rem,1.7svh));line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s}
+.tools li:hover svg,.tools li:hover span{color:var(--laser)}
+
+/* tall tablets: bigger tiles that slide, so the row never leaves a hole */
+@media(min-width:600px) and (max-width:1023px) and (max-aspect-ratio:1/1){:root{--card-min:clamp(8.5rem,min(36vw,24svh),17rem)}}
+/* phones: the portrait sits small beside the headline, the tiles slide sideways */
+@media(max-width:599px){
+  main{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+  :root{--step-display:clamp(2rem,10.4vw,4rem);--card-min:clamp(8.5rem,min(58vw,28svh),15rem)}
+  .portrait{min-height:min(30vw,16svh)}
+  #ascii{top:50%;bottom:auto;transform:translateY(-50%)}
+  h1{align-self:center}
+}
+
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);border-radius:999px;padding:12px 22px;max-width:calc(100% - 32px)}
 
 /* entrance: set type */
 .js [data-line]{display:block;transform:translateY(105%);transition:transform .9s var(--ease);transition-delay:calc(var(--i) * 110ms + 100ms)}
 .line{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.12em}
 .js [data-e]{opacity:0;transform:translateY(12px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:.45s}
-.js [data-e="action"]{transition-delay:.6s}
+.js [data-e="work"]{transition-delay:.6s}
 .js [data-e="picture"]{transform:none;transition-delay:.15s;transition-duration:1.2s}
 .ready [data-line],.ready [data-e]{transform:none;opacity:1}
 
-@media(max-width:900px){
-  .hero{min-height:0;grid-template-columns:1fr;gap:8px;padding-bottom:0}
-  .portrait{order:-1;width:min(100%,46svh,520px);margin-inline:auto}
-  .hero-text{padding-block:8px 0}
-  #work{grid-template-columns:1fr;gap:40px}
-}
-@media(max-width:600px){
-  .made li{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding-block:9px}
-  .made p{grid-column:1/-1}
-  .made .star{grid-row:1;grid-column:2}
-  .stack li{grid-template-columns:1fr;gap:2px;padding-block:8px}
-  .grid{gap:2px}
-}
 @media(prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
   .js [data-line],.js [data-e]{transform:none;opacity:1}
-  .stack::after{display:none}
 }
 @media print{
   @page{margin:16mm 18mm}
-  :root{--fg:#000;--muted:#555;--laser:#000}
+  :root{--fg:#000;--muted:#555;--laser:#000;--surface:#fff}
   html,body{background:#fff!important;color:#000}
-  .portrait,header nav,#activity,.toast,.rescan,.star{display:none!important}
-  .stack{padding:0}.stack::after{display:none}
-  .wrap,main,.hero{display:block;min-height:0}
+  .page{height:auto;display:block}
+  main{display:block}
+  .portrait,header nav,.toast,.rescan,.star,.card .shot{display:none!important}
+  .cards{display:block}
+  #made,#work{margin-top:8mm}
   .js [data-line],.js [data-e]{transform:none;opacity:1}
 }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 16 16"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/></symbol></svg>
-<div class="wrap">
+<div class="page">
   <header>
     <a class="brand" href="#top" aria-label="elmir, home">elmir<i>.</i></a>
     <nav aria-label="Links"><a href="https://github.com/sa1ntsinner" target="_blank" rel="noopener">github</a><a href="https://www.linkedin.com/in/elmir-mirzayev-563a821bb" target="_blank" rel="noopener">linkedin</a><button type="button" data-mail="smile0murr@gmail.com">email</button></nav>
   </header>
 
   <main id="top">
-    <div class="hero">
-      <div class="hero-text">
-        <h1><span class="line"><span data-line style="--i:0">robotics</span></span><span class="line"><span data-line style="--i:1">engineer<em>.</em></span></span></h1>
-        <p class="lead" data-e="lead">i'm elmir, in germany. i program robots for a living and build my own software after hours.</p>
-        <section id="made" aria-labelledby="made-title" data-e="action">
-          <h2 id="made-title">after hours</h2>
-          <ul class="made">
-            <li><a class="name" href="https://sa1ntsinner.github.io/rung/">rung</a><p>tia portal projects as text, in your editor and in git</p><a class="star" href="https://github.com/sa1ntsinner/rung" data-repo="rung"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
-            <li><a class="name" href="https://sa1ntsinner.github.io/nordlys-tab/">Nordlys</a><p>a new tab page for your bookmarks, with no account and no tracking</p><a class="star" href="https://github.com/sa1ntsinner/nordlys-tab" data-repo="nordlys-tab"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
-            <li><a class="name" href="https://sa1ntsinner.github.io/sift/">sift</a><p>steam sales checked against two years of prices</p><a class="star" href="https://github.com/sa1ntsinner/sift" data-repo="sift"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
-            <li><a class="name" href="https://cubehaus.imslide.workers.dev">cubehaus</a><p>a speedcubing timer that works offline and keeps your solves on your device</p><a class="star" href="https://github.com/sa1ntsinner/cubehaus" data-repo="cubehaus"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
-            <li><a class="name" href="https://sa1ntsinner.github.io/rosio/">rosio</a><p>shows where the parts of a ros 2 system disagree, down to the line to edit</p><a class="star" href="https://github.com/sa1ntsinner/rosio" data-repo="rosio"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
-            <li><a class="name" href="https://github.com/sa1ntsinner/tuck">Tuck</a><p>one key to catch a thought on windows, sorted into your notes later</p><a class="star" href="https://github.com/sa1ntsinner/tuck" data-repo="tuck"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
-            <li><a class="name" href="https://github.com/sa1ntsinner/pathclick">pathclick</a><p>opens the file paths your coding agent prints, in the right app</p><a class="star" href="https://github.com/sa1ntsinner/pathclick" data-repo="pathclick"><svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg><span></span></a></li>
-          </ul>
-        </section>
-      </div>
-      <div class="portrait" data-e="picture">
-        <canvas id="ascii" width="840" height="840" role="img" aria-label="ASCII portrait of Elmir, drawn by a simulated lidar scan"></canvas>
-        <button type="button" class="rescan" id="rescan" aria-label="Rescan portrait">↻</button>
-      </div>
+    <h1><span class="line"><span data-line style="--i:0">robotics</span></span><span class="line"><span data-line style="--i:1">engineer<em>.</em></span></span></h1>
+    <div class="portrait" data-e="picture">
+      <canvas id="ascii" width="840" height="840" role="img" aria-label="ASCII portrait of Elmir, drawn by a simulated lidar scan"></canvas>
+      <button type="button" class="rescan" id="rescan" aria-label="Rescan portrait">↻</button>
     </div>
 
-    <section id="work" aria-labelledby="work-title">
-      <div>
-      <h2 id="work-title">at work</h2>
-      <ol class="stack" id="layers">
-        <li><b>navigation</b><span>ros 2 · c++ · python · localisation · route following</span></li>
-        <li><b>control</b><span>siemens s7 · scl · tia portal · state machines · drives · interlocks · safety</span></li>
-        <li><b>automation</b><span>ros 2 ↔ plc · bring-up · io checks · on-site tuning</span></li>
-        <li><b>optimization</b><span>cp-sat · constraint models · scheduling</span></li>
-      </ol>
-      </div>
-      <div id="activity" hidden>
-        <h2>on github, last year</h2>
-        <div class="grid" id="grid" role="img" aria-label="Days with GitHub activity over the last year, darker means more"></div>
-      </div>
+    <section id="made" aria-labelledby="made-title" data-e="made">
+      <h2 id="made-title" class="sr-only">my projects</h2>
+      <ul class="cards">
+        <li><a class="card" href="https://sa1ntsinner.github.io/rung/"><span class="shot"><img src="previews/rung.webp" width="480" height="300" alt="" decoding="async"></span><span class="top"><b>rung</b><span class="star" data-repo="rung"></span></span><p>tia portal projects as text, in git</p></a></li>
+        <li><a class="card" href="https://sa1ntsinner.github.io/nordlys-tab/"><span class="shot"><img src="previews/nordlys.webp" width="480" height="300" alt="" decoding="async"></span><span class="top"><b>Nordlys</b><span class="star" data-repo="nordlys-tab"></span></span><p>a new tab for your bookmarks</p></a></li>
+        <li><a class="card" href="https://sa1ntsinner.github.io/sift/"><span class="shot"><img src="previews/sift.webp" width="480" height="300" alt="" decoding="async"></span><span class="top"><b>sift</b><span class="star" data-repo="sift"></span></span><p>steam sales against two years of prices</p></a></li>
+        <li><a class="card" href="https://cubehaus.imslide.workers.dev"><span class="shot"><img src="previews/cubehaus.webp" width="480" height="300" alt="" decoding="async"></span><span class="top"><b>cubehaus</b><span class="star" data-repo="cubehaus"></span></span><p>a speedcubing timer that works offline</p></a></li>
+        <li><a class="card" href="https://sa1ntsinner.github.io/rosio/"><span class="shot"><img src="previews/rosio.webp" width="480" height="300" alt="" decoding="async"></span><span class="top"><b>rosio</b><span class="star" data-repo="rosio"></span></span><p>where a ros 2 system disagrees</p></a></li>
+        <li><a class="card" href="https://github.com/sa1ntsinner/tuck"><span class="shot"><img src="previews/tuck.webp" width="480" height="300" alt="" decoding="async"></span><span class="top"><b>Tuck</b><span class="star" data-repo="tuck"></span></span><p>one key to catch a thought</p></a></li>
+        <li><a class="card" href="https://github.com/sa1ntsinner/pathclick"><span class="shot"><img src="previews/pathclick.webp" width="480" height="300" alt="" decoding="async"></span><span class="top"><b>pathclick</b><span class="star" data-repo="pathclick"></span></span><p>opens the paths your agent prints</p></a></li>
+      </ul>
+    </section>
+
+    <section id="work" aria-labelledby="work-title" data-e="work">
+      <h2 id="work-title" class="sr-only">tools at work</h2>
+      <ul class="tools" id="tools"></ul>
     </section>
   </main>
-
-  <footer>
-    <span>© 2026</span>
-    <a href="https://github.com/sa1ntsinner/sa1ntsinner.github.io" target="_blank" rel="noopener">source</a>
-  </footer>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -567,36 +544,36 @@ footer a:hover{color:var(--laser)}
   console.log('%c  elmir.  %c hi. press s on the page to rescan the portrait.\n\n  bugs or job offers: smile0murr@gmail.com',
     'background:#ff5a4a;color:#000000;font:500 12px monospace', 'color:#a9a59c;font:12px monospace');
 
-  /* signal packet: command runs down the stack, feedback back up; lights the layer it passes */
-  const stack = $('layers'), layers = [...stack.children];
-  if (!reduce && !still) {
-    const t0 = performance.now(), PERIOD = 7000;
-    let box;   // layout read once and on resize, never inside the frame loop
-    const measure = () => box = { h: stack.offsetHeight, rows: layers.map(li => [li.offsetTop, li.offsetTop + li.offsetHeight]) };
-    measure(); addEventListener('resize', measure); document.fonts && document.fonts.ready.then(measure);
-    const tick = now => {
-      const u = ((now - t0) % PERIOD) / PERIOD, s = u < .5 ? u * 2 : 2 - u * 2;   // 0 to 1 and back
-      const k = s * s * (3 - 2 * s), y = k * box.h;
-      stack.style.setProperty('--y', y + 'px');
-      layers.forEach((li, i) => li.classList.toggle('on', y >= box.rows[i][0] && y < box.rows[i][1]));
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
+  /* at work: one entry per tool, delete a line to drop it.
+     logo = a Simple Icons path (CC0, simple-icons 16.40.0, 24x24); mark = short letters for tools without a logo; draw = own glyph */
+  const TOOLS = [
+    { name: 'Python', logo: 'M11.858 0c-.978.005-1.913.088-2.736.234C6.7.662 6.26 1.558 6.26 3.21v2.182h5.725v.727H4.111c-1.664 0-3.121 1-3.577 2.903-.526 2.181-.549 3.542 0 5.82.407 1.694 1.379 2.902 3.043 2.902h1.969v-2.616c0-1.89 1.635-3.557 3.576-3.557h5.72c1.591 0 2.862-1.31 2.862-2.91v-5.45c0-1.553-1.309-2.718-2.863-2.977A18 18 0 0 0 11.858 0M8.762 1.755c.591 0 1.074.491 1.074 1.095 0 .601-.483 1.087-1.074 1.087A1.08 1.08 0 0 1 7.688 2.85c0-.604.48-1.095 1.074-1.095m9.656 4.364v2.543c0 1.971-1.671 3.63-3.577 3.63H9.122c-1.566 0-2.862 1.34-2.862 2.91v5.452c0 1.551 1.349 2.464 2.862 2.91 1.813.532 3.55.628 5.72 0 1.44-.418 2.862-1.258 2.862-2.91V18.47h-5.719v-.727h8.582c1.664 0 2.284-1.16 2.862-2.903.598-1.793.573-3.518 0-5.819-.41-1.656-1.196-2.903-2.862-2.903zm-3.216 13.807a1.08 1.08 0 0 1 1.074 1.088c0 .604-.48 1.094-1.074 1.094-.592 0-1.075-.49-1.075-1.094 0-.601.483-1.088 1.075-1.088' },
+    { name: 'C++', logo: 'M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z' },
+    { name: 'SCL', mark: 'scl' },
+    { name: 'ROS 2', logo: 'M2.807 0C1.353 0 .173 1.22.173 2.722c0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.635-1.22 2.635-2.723S4.262 0 2.807 0zM12 0c-1.455 0-2.634 1.22-2.634 2.722 0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.634-1.22 2.634-2.723S13.454 0 12 0zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723S22.647 0 21.193 0zM2.807 9.277C1.353 9.277.173 10.497.173 12s1.18 2.722 2.634 2.722c1.455 0 2.635-1.219 2.635-2.722 0-1.504-1.18-2.723-2.635-2.723zm9.193 0c-1.455 0-2.634 1.22-2.634 2.723s1.18 2.722 2.634 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zm9.193 0c-1.455 0-2.635 1.22-2.635 2.723s1.18 2.722 2.635 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zM2.807 18.555c-1.454 0-2.634 1.22-2.634 2.722C.173 22.781 1.353 24 2.807 24c1.455 0 2.635-1.22 2.635-2.723s-1.18-2.722-2.635-2.722zm9.193 0c-1.455 0-2.634 1.22-2.634 2.722C9.366 22.781 10.546 24 12 24c1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722z' },
+    { name: 'Nav2', mark: 'nav2' },
+    { name: 'Gazebo', mark: 'gz' },
+    { name: 'SLAM', draw: '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19c2.5-.5 3.5-5 7-5s4 2.5 6.5 1 2-6 4.5-8.5" stroke-dasharray="2.2 2.6"/><path d="M18.4 4.6l3.1 1.8-3.4 1.3z" fill="currentColor"/></g><circle cx="5" cy="6.5" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="20" cy="19" r="1.6"/>' },
+    { name: 'OpenCV', logo: 'M11.8992.8525C8.735.8525 6.17 3.4175 6.17 6.5817c0 2.102 1.1321 3.9398 2.8198 4.9366l1.6412-2.7849c.0411-.0699.0176-.1593-.0495-.2048-.6233-.4227-1.0328-1.137-1.0328-1.947 0-1.298 1.0524-2.3504 2.3505-2.3504 1.2981 0 2.3505 1.0524 2.3505 2.3505 0 .8098-.4095 1.5242-1.0328 1.947-.0671.0454-.0907.1348-.0495.2047l1.6414 2.785c1.6878-.9969 2.8199-2.8346 2.8199-4.9367 0-3.1642-2.5653-5.7292-5.7295-5.7292zm-6.17 10.8366C2.565 11.6891 0 14.2541 0 17.4183c0 3.1642 2.565 5.7292 5.7292 5.7292 3.1798 0 5.8074-2.6995 5.7275-5.8762H8.2313c-.0847 0-.1513.0717-.1519.1564-.0082 1.266-1.0644 2.3411-2.3502 2.3411-1.2981 0-2.3505-1.0524-2.3505-2.3505 0-1.2982 1.0524-2.3505 2.3505-2.3505.34 0 .663.0724.9547.2022.0713.0318.1566.0077.1962-.0595l1.6464-2.7935c-.8273-.4636-1.7815-.7279-2.7973-.7279zm15.4424.7614l-1.6366 2.7878c-.041.07-.0172.1594.05.2048.624.4217 1.0348 1.1354 1.0363 1.9452.0022 1.298-1.0483 2.352-2.3465 2.3542-1.298.0023-2.3523-1.0482-2.3545-2.3462-.0015-.8098.4068-1.5248 1.0294-1.9486.067-.0457.0905-.1353.0492-.2051l-1.6464-2.7818c-1.6859.9998-2.8146 2.8394-2.811 4.9415.0056 3.1641 2.575 5.7248 5.7393 5.7192 3.1641-.0054 5.7246-2.575 5.7192-5.7392-.0037-2.1022-1.139-3.938-2.8284-4.9318z' },
+    { name: 'TIA Portal', mark: 'tia' },
+    { name: 'PROFINET', mark: 'pn' },
+    { name: 'PROFIsafe', mark: 'safe' },
+    { name: 'OPC UA', mark: 'opc' },
+    { name: 'Linux', logo: 'M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z' },
+    { name: 'Docker', logo: 'M20.5 5A2.5 2.5 0 0 0 18 7.5 2.5 2.5 0 0 0 15.5 5H12v2a3 3 0 0 0 3 3h1.5v1.5H15A4.5 4.5 0 0 1 10.5 7V5H4a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h11a4 4 0 0 0 4-4v-5h2a3 3 0 0 0 3-3V5Z' },
+    { name: 'Git', logo: 'M13.09 23.549a1.54 1.54 0 0 1-2.18 0L.451 13.089a1.54 1.54 0 0 1 0-2.179l7.191-7.19 2.733 2.733a1.85 1.85 0 0 0 .964 2.326v6.66a1.849 1.849 0 1 0 1.54 0V8.957l2.508 2.508a1.85 1.85 0 1 0 1.09-1.09l-2.634-2.634a1.85 1.85 0 0 0-2.378-2.377L8.73 2.63 10.91.451a1.54 1.54 0 0 1 2.179 0l10.459 10.46a1.54 1.54 0 0 1 0 2.179z' },
+    { name: 'CP-SAT', mark: 'cp' },
+  ];
+  const MARK = { 1: 19, 2: 17, 3: 15, 4: 12, 5: 9.6 };
+  $('tools').innerHTML = TOOLS.map(t => {
+    const art = t.logo ? `<path d="${t.logo}"/>`
+      : t.draw ? t.draw
+      : `<text x="12" y="12.5" text-anchor="middle" dominant-baseline="central" font-size="${MARK[Math.min(5, t.mark.length)]}">${t.mark}</text>`;
+    return `<li><svg viewBox="0 0 24 24" aria-hidden="true"${t.mark ? ' class="wm"' : ''}>${art}</svg><span>${t.name}</span></li>`;
+  }).join('');
 
-  /* github activity: shade per day, no counts; squares pop in on a diagonal */
-  fetch('https://github-contributions-api.jogruber.de/v4/sa1ntsinner?y=last').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
-    const grid = $('grid');
-    j.contributions.forEach(({ level: l }, i) => {
-      const el = document.createElement('i');
-      el.dataset.l = l; el.style.setProperty('--d', Math.floor(i / 7) + i % 7);
-      grid.append(el);
-    });
-    $('activity').hidden = false;
-    const show = () => grid.classList.add('on');
-    if (reduce || still || !('IntersectionObserver' in window)) show();
-    else new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { show(); o.disconnect(); } }, { threshold: .3 }).observe(grid);
-  }).catch(() => {});
+  // a tile reached by keyboard slides fully into view, not half under the screen edge
+  document.querySelector('.cards').addEventListener('focusin', e => e.target.closest('li').scrollIntoView({ block: 'nearest', inline: 'start', behavior: reduce ? 'auto' : 'smooth' }));
 
   /* stars: public GitHub API, no token. 60 calls an hour per visitor, so counts live in localStorage for an hour.
      a failed call shows nothing; a stale count beats none. zero stays hidden, it says nothing. */
@@ -604,17 +581,16 @@ footer a:hover{color:var(--laser)}
   const KEY = 'stars', HOUR = 36e5, stars = [...document.querySelectorAll('.star')];
   let cache = {};
   try { cache = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (err) {}
-  const paint = () => stars.forEach(a => {
-    const n = cache.n && cache.n[a.dataset.repo];
+  const paint = () => stars.forEach(s => {
+    const n = cache.n && cache.n[s.dataset.repo];
     if (!(n > 0)) return;
-    a.lastChild.textContent = n.toLocaleString('en-US');
-    a.setAttribute('aria-label', `${n} ${n === 1 ? 'star' : 'stars'} on GitHub`);
-    a.classList.add('on');
+    s.innerHTML = `<svg aria-hidden="true" viewBox="0 0 16 16"><use href="#star"/></svg>${n.toLocaleString('en-US')}<span class="sr-only"> ${n === 1 ? 'star' : 'stars'} on GitHub</span>`;
+    s.classList.add('on');
   });
   paint();
   if (!(Date.now() - (cache.t || 0) < HOUR)) {
-    Promise.all(stars.map(a => fetch('https://api.github.com/repos/sa1ntsinner/' + a.dataset.repo)
-      .then(r => r.ok ? r.json() : null).then(j => j && [a.dataset.repo, j.stargazers_count], () => null)))
+    Promise.all(stars.map(s => fetch('https://api.github.com/repos/sa1ntsinner/' + s.dataset.repo)
+      .then(r => r.ok ? r.json() : null).then(j => j && [s.dataset.repo, j.stargazers_count], () => null)))
       .then(got => {
         if (!got.some(Boolean)) return;   // nothing came back: keep what we had, try again next visit
         const n = { ...cache.n };
